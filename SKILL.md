@@ -1,6 +1,6 @@
 ---
 name: playable-walkthrough
-description: Create a replayable, interactive web app tour or before-and-after comparison. Use when someone wants to see a UI change in motion, compare phone and desktop layouts, or take over a live sample app.
+description: Create a replayable, interactive web app tour or before-and-after comparison. Use when someone wants to see a UI change in motion, compare desktop, tablet, and phone layouts, or take over a live sample app.
 ---
 
 # Playable walkthrough
@@ -36,6 +36,6 @@ Use `click(selector)` for a real control and `type(selector, text)` to replace a
 
 ## Test and present
 
-- Play every scene on both layouts and versions. Inspect the rendered result independently of the footer. Check a narrow host, keyboard controls, reduced motion, console errors, and unexpected requests.
+- Play every scene on Desktop, Tablet, and Phone for each version. Inspect the rendered result independently of the footer. Check that narrow hosts hide the size controls and use the available width. Check keyboard controls, reduced motion, console errors, and unexpected requests.
 - Replay twice and change versions during playback. Type into the preview mid-scene. Verify that your edit survives past the scheduled end. Check that manual mode lets a reviewer complete the task.
 - Open the tested preview and provide a durable folder or zip plus the launch command. State which versions were used, what was simulated, and what remains untested. Suggest one comparison to try. Publish only when authorized.

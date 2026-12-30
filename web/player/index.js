@@ -31,7 +31,9 @@ export function walkthrough(root, options) {
     const after = previewURL(options.after, location.href);
     const before = options.before && previewURL(options.before, location.href);
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
-    let manual = calm.matches, phone = false, original = false, selected = 0;
+    const modes = ["Desktop", "Tablet", "Phone"];
+    let mode = "Desktop";
+    let manual = calm.matches, original = false, selected = 0;
     let run = new AbortController();
     const shell = node("div");
     shell.className = "walkthrough";
@@ -54,8 +56,8 @@ export function walkthrough(root, options) {
             original = i === 0;
             replay();
         }));
-    const size = choices("Viewport", ["Desktop", "Phone"], 0, (i) => {
-        phone = i === 1;
+    const size = choices("Viewport", modes, 0, (i) => {
+        mode = modes[i] ?? "Desktop";
         replay();
     });
     size.className = "wt-size";
@@ -73,7 +75,7 @@ export function walkthrough(root, options) {
         const frame = view.querySelector("iframe");
         if (!frame || !view.clientWidth || !view.clientHeight)
             return;
-        const { width, height, scale } = viewport(view.clientWidth, view.clientHeight, phone, size.offsetWidth === 0);
+        const { width, height, scale } = viewport(view.clientWidth, view.clientHeight, mode, size.offsetWidth === 0);
         Object.assign(frame.style, {
             width: `${width}px`,
             height: `${height}px`,

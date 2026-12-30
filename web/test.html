@@ -40,6 +40,19 @@ try {
   await until(() => app()?.querySelector('input')?.value.length > 0);
   choose('Before');
   await expect('Ada Lake · Aisle · 12B');
+  choose('Tablet');
+  await expect('Ada Lake · Aisle · 12B');
+  const tablet = app();
+  check(tablet.defaultView.innerWidth === 768 && tablet.defaultView.innerHeight === 1024, 'Portrait tablet');
+  // Chrome's virtual clock can expire before ResizeObserver receives a paint.
+  if (!location.search.includes('virtual')) {
+    const sizes = shell().querySelector('[aria-label=Viewport]');
+    host.width = '375';
+    await until(() => !sizes.offsetWidth && app().defaultView.innerWidth <= 375);
+    host.width = '1200';
+    await until(() => sizes.offsetWidth && app().defaultView.innerWidth === 768);
+    check(app() === tablet && sizes.querySelector('[aria-pressed=true]').textContent === 'Tablet', 'Restore tablet without replay');
+  }
   choose('Phone');
   choose('Change');
   await expect('Milo Reed · Aisle · 12B');
@@ -53,9 +66,16 @@ try {
   await load('./tour.html');
   await expect('Lagoon');
   check(!shell().querySelector('[aria-label=Version]'), 'Single version');
+  check(!shell().querySelector('[aria-label=Viewport]').offsetWidth, 'Compact size controls hidden');
   check(app().defaultView.innerWidth <= 375 && app().defaultView.innerHeight > 200, 'Compact host');
   choose('Try Peach');
   await expect('Peach');
+  host.width = '1200';
+  await load('./tour.html');
+  choose('Try Peach');
+  choose('Tablet');
+  await expect('Peach');
+  check(app().defaultView.innerWidth === 768, 'Single-app tablet');
   const root = document.createElement('div');
   root.style.height = '400px';
   document.body.append(root);

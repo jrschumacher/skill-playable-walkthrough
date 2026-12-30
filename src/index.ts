@@ -1,4 +1,4 @@
-import { type Options, previewURL, viewport } from "./actions.js";
+import { type Options, type Viewport, previewURL, viewport } from "./actions.js";
 import { play } from "./play.js";
 export {
 	click,
@@ -48,8 +48,9 @@ export function walkthrough(root: HTMLElement, options: Options) {
 	const after = previewURL(options.after, location.href);
 	const before = options.before && previewURL(options.before, location.href);
 	const calm = matchMedia("(prefers-reduced-motion: reduce)");
+	const modes: Viewport[] = ["Desktop", "Tablet", "Phone"];
+	let mode: Viewport = "Desktop";
 	let manual = calm.matches,
-		phone = false,
 		original = false,
 		selected = 0;
 	let run = new AbortController();
@@ -90,8 +91,8 @@ export function walkthrough(root: HTMLElement, options: Options) {
 				replay();
 			}),
 		);
-	const size = choices("Viewport", ["Desktop", "Phone"], 0, (i) => {
-		phone = i === 1;
+	const size = choices("Viewport", modes, 0, (i) => {
+		mode = modes[i] ?? "Desktop";
 		replay();
 	});
 	size.className = "wt-size";
@@ -115,7 +116,7 @@ export function walkthrough(root: HTMLElement, options: Options) {
 		const { width, height, scale } = viewport(
 			view.clientWidth,
 			view.clientHeight,
-			phone,
+			mode,
 			size.offsetWidth === 0,
 		);
 		Object.assign(frame.style, {

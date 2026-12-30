@@ -54,7 +54,9 @@ Copy [web/player](web/player) beside your demo page. Give the mount point a heig
 | `see(selector, text?)` | Waits for a visible match containing the given rendered text. |
 | `pause(ms)` | Leaves time to read a result. |
 
-`timeout` defaults to 6000 ms per load or lookup. Choose a scene to retry after an error. Replay, version, mode, and size changes reload the frame. Reduced motion starts in Manual mode. Narrow containers use their natural width. Phone mode simulates a 390 × 760 viewport, without device or touch emulation.
+`timeout` defaults to 6000 ms per load or lookup. Choose a scene to retry after an error. Replay and selecting a different version, mode, or size reload the frame. Reduced motion starts in Manual mode.
+
+Choose **Desktop** (at least 1180 pixels wide), **Tablet** (768 × 1024), or **Phone** (390 × 760). The player scales the viewport to fit without emulating touch input. At container widths of 860 pixels or less, it hides the size controls and uses the available width. Widening the container restores the selected size without restarting the scene.
 
 ## Integration limits
 
@@ -78,4 +80,4 @@ Keep the example server running and set `CHROME` to the absolute path of Chrome 
 CHROME="/path/to/chrome" mise exec -- npm test
 ```
 
-You can also open [the browser checks](http://127.0.0.1:8746/test.html) in a foreground tab. Edit `src/` and `web/player/style.css`, rebuild, and commit the generated `.js` and `.d.ts` files with the source.
+Open [the browser checks](http://127.0.0.1:8746/test.html) in a foreground tab to also test live resizing and restoration. Chrome's virtual clock tests fixed sizes separately because it can advance before a resize is painted. Edit `src/` and `web/player/style.css`, rebuild, and commit the generated `.js` and `.d.ts` files with the source.

@@ -23,7 +23,7 @@ for (const reduced of [false, true]) {
 					...(reduced ? ["--force-prefers-reduced-motion"] : []),
 					"--virtual-time-budget=60000",
 					"--dump-dom",
-					"http://127.0.0.1:8746/test.html",
+					"http://127.0.0.1:8746/test.html?virtual",
 				],
 				{ timeout: 60000 },
 			);

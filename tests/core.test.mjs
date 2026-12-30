@@ -17,18 +17,28 @@ test("preview paths stay on the same HTTP origin", () => {
 	}
 });
 
-test("desktop keeps its breakpoint, phone fits, compact hosts use natural size", () => {
-	assert.deepEqual(viewport(590, 400, false, false), {
+test("desktop keeps its breakpoint and fixed viewports fit both axes", () => {
+	assert.deepEqual(viewport(590, 400, "Desktop", false), {
 		width: 1180,
 		height: 800,
 		scale: 0.5,
 	});
-	assert.deepEqual(viewport(800, 380, true, false), {
+	assert.deepEqual(viewport(800, 380, "Phone", false), {
 		width: 390,
 		height: 760,
 		scale: 0.5,
 	});
-	assert.deepEqual(viewport(375, 500, false, true), {
+	assert.deepEqual(viewport(384, 800, "Tablet", false), {
+		width: 768,
+		height: 1024,
+		scale: 0.5,
+	});
+	assert.equal(viewport(900, 768, "Tablet", false).scale, 0.75);
+	assert.equal(viewport(1000, 1200, "Tablet", false).scale, 1);
+});
+
+test("compact hosts override the selected device", () => {
+	assert.deepEqual(viewport(375, 500, "Tablet", true), {
 		width: 375,
 		height: 500,
 		scale: 1,

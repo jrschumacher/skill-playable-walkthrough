@@ -13,15 +13,20 @@ export function previewURL(path, base) {
     }
     return url.href;
 }
-export function viewport(width, height, phone, compact) {
+const devices = {
+    Tablet: { width: 768, height: 1024 },
+    Phone: { width: 390, height: 760 },
+};
+export function viewport(width, height, mode, compact) {
     if (compact)
         return { width, height, scale: 1 };
-    if (phone)
+    if (mode !== "Desktop") {
+        const device = devices[mode];
         return {
-            width: 390,
-            height: 760,
-            scale: Math.min(1, width / 390, height / 760),
+            ...device,
+            scale: Math.min(1, width / device.width, height / device.height),
         };
+    }
     const desktop = Math.max(width, 1180);
     const scale = width / desktop;
     return { width: desktop, height: height / scale, scale };

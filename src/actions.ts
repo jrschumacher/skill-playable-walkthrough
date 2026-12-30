@@ -37,19 +37,26 @@ export function previewURL(path: string, base: string) {
 	return url.href;
 }
 
+const devices = {
+	Tablet: { width: 768, height: 1024 },
+	Phone: { width: 390, height: 760 },
+};
+export type Viewport = "Desktop" | keyof typeof devices;
+
 export function viewport(
 	width: number,
 	height: number,
-	phone: boolean,
+	mode: Viewport,
 	compact: boolean,
 ) {
 	if (compact) return { width, height, scale: 1 };
-	if (phone)
+	if (mode !== "Desktop") {
+		const device = devices[mode];
 		return {
-			width: 390,
-			height: 760,
-			scale: Math.min(1, width / 390, height / 760),
+			...device,
+			scale: Math.min(1, width / device.width, height / device.height),
 		};
+	}
 	const desktop = Math.max(width, 1180);
 	const scale = width / desktop;
 	return { width: desktop, height: height / scale, scale };

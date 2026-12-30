@@ -36,8 +36,20 @@ export type Options = {
     timeout?: number;
 };
 export declare function previewURL(path: string, base: string): string;
-export declare function viewport(width: number, height: number, phone: boolean, compact: boolean): {
+declare const devices: {
+    Tablet: {
+        width: number;
+        height: number;
+    };
+    Phone: {
+        width: number;
+        height: number;
+    };
+};
+export type Viewport = "Desktop" | keyof typeof devices;
+export declare function viewport(width: number, height: number, mode: Viewport, compact: boolean): {
     width: number;
     height: number;
     scale: number;
 };
+export {};
