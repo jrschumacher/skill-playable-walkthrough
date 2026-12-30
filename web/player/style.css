@@ -1,0 +1,149 @@
+.walkthrough {
+	--ink: #f3f5f4;
+	--muted: #b3bdbb;
+	--panel: #191e21;
+	--stage: #101416;
+	--accent: #a5efd3;
+	color: var(--ink);
+	background: var(--stage);
+	font:
+		16px / 1.5 system-ui,
+		sans-serif;
+	height: 100%;
+	container: player / inline-size;
+}
+.walkthrough * {
+	box-sizing: border-box;
+	min-width: 0;
+}
+.walkthrough aside {
+	background: var(--panel);
+	padding: 2rem 1rem;
+	overflow: auto;
+}
+.walkthrough h1 {
+	margin: 0 0.75rem;
+	font-size: 1.4rem;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+.walkthrough p {
+	margin: 0.8rem 0.75rem 2rem;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+.walkthrough section {
+	display: grid;
+	grid-template-rows: auto minmax(0, 1fr) auto;
+	padding: 0 1.25rem;
+}
+.walkthrough header {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding: 1rem 0;
+}
+.walkthrough header div {
+	background: var(--panel);
+	display: flex;
+	border-radius: 0.5rem;
+}
+.walkthrough button {
+	background: transparent;
+	color: inherit;
+	font: 600 0.9rem / 1.4 system-ui;
+	cursor: pointer;
+	border: 0;
+	border-radius: 0.5rem;
+	min-height: 44px;
+	padding: 0.7rem 0.85rem;
+	text-align: left;
+}
+.walkthrough button:hover {
+	background: #30393b;
+}
+.walkthrough button:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+.walkthrough button[aria-pressed="true"] {
+	color: var(--stage);
+	background: var(--accent);
+}
+.walkthrough .wt-scenes {
+	display: grid;
+	gap: 0.5rem;
+}
+.walkthrough small {
+	display: block;
+	margin-top: 0.35rem;
+	font: 400 0.85rem / 1.5 system-ui;
+}
+.walkthrough .wt-view {
+	position: relative;
+	overflow: hidden;
+}
+.walkthrough iframe {
+	position: absolute;
+	top: 0;
+	transform-origin: top left;
+	border: none;
+	border-radius: 0.7rem;
+	background: white;
+}
+.walkthrough footer {
+	padding: 0.8rem 0;
+	color: var(--muted);
+	font-size: 0.85rem;
+	overflow-wrap: anywhere;
+}
+@container player (max-width: 860px) {
+	.walkthrough .wt-layout {
+		grid-template-columns: 1fr;
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+	.walkthrough aside,
+	.walkthrough section {
+		grid-column: 1 / -1;
+		padding: 0 0.65rem;
+	}
+	.walkthrough aside {
+		grid-row: 1;
+		padding-top: 0.5rem;
+	}
+	.walkthrough section {
+		grid-row: 2;
+	}
+	.walkthrough h1 {
+		font-size: 1.1rem;
+		margin: 0;
+	}
+	.walkthrough p {
+		margin: 0.3rem 0;
+		font-size: 0.8rem;
+	}
+	.walkthrough .wt-scenes {
+		display: flex;
+		overflow-x: auto;
+		padding: 4px;
+	}
+	.walkthrough button {
+		flex: none;
+		font-size: 0.82rem;
+		padding: 0.5rem;
+	}
+	.walkthrough header {
+		padding: 0.45rem 0;
+	}
+	.walkthrough small,
+	.walkthrough .wt-size {
+		display: none;
+	}
+}
+.wt-layout {
+	height: 100%;
+	display: grid;
+	grid-template-columns: 18rem minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr);
+}

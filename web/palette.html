@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Ink swatches</title>
+<style>
+body{display:grid;place-content:center;text-align:center;margin:0;min-height:100dvh;background:#e5dbff;color:#191a29;font:16px system-ui}
+output{display:block;font:italic 12vw Georgia;margin:6vh 0}
+button{font:inherit;background:transparent;border:1px solid;border-radius:2rem;padding:.8rem 1.2rem;cursor:pointer}
+</style>
+<body>INK STUDY<output>Iris</output>
+<div><button id="Lagoon" value="#9fe4d7">Lagoon</button> <button id="Peach" value="#ffc2a0">Peach</button></div>
+<script>
+for (const button of document.querySelectorAll('button')) button.onclick = () => {
+  document.body.style.background = button.value;
+  document.querySelector('output').value = button.id;
+};
+</script></body></html>

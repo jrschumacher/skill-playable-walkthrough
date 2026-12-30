@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Palette tour</title><link rel="stylesheet" href="player/style.css">
+<body style="margin:0"><main style="height:100dvh"></main>
+<script type="module">
+import { walkthrough, click, see } from './player/index.js';
+walkthrough(document.querySelector('main'), {
+  title: 'Mix a palette', after: './palette.html',
+  scenes: ['Lagoon', 'Peach'].map(color => ({
+    title: `Try ${color}`, actions: [click(`#${color}`), see('output', color)]
+  }))
+});
+</script></body></html>

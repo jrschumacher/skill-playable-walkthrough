@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Browser checks</title>
+<body><pre>Running…</pre><iframe width="1200" height="720" title="Test host"></iframe>
+<script type="module">
+import { walkthrough, see } from './player/index.js';
+const host = document.querySelector('iframe');
+const report = document.querySelector('pre');
+const shell = () => host.contentDocument;
+const app = () => shell().querySelector('iframe').contentDocument;
+const status = () => shell().querySelector('footer')?.textContent || '';
+function check(ok, message) {
+  if (!ok) throw Error(`${message}: ${status()}`);
+  report.textContent += `\nOK ${message}`;
+}
+async function until(test) {
+  const end = performance.now() + 12000;
+  while (!test()) {
+    if (performance.now() > end) throw Error(`Timed out: ${status()}`);
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+}
+function choose(name) {
+  [...shell().querySelectorAll('button')].find(b => b.textContent.startsWith(name)).click();
+}
+async function load(page) {
+  await new Promise(resolve => { host.onload = resolve; host.src = page; });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    await until(() => status().startsWith('Manual'));
+    choose('Play');
+  }
+}
+async function expect(text) {
+  await until(() => status().startsWith('Finished'));
+  check(app().querySelector('output').innerText === text, text);
+}
+try {
+  await load('./index.html');
+  await expect('Ada Lake · Window · 12A');
+  choose('Reserve');
+  await until(() => app()?.querySelector('input')?.value.length > 0);
+  choose('Before');
+  await expect('Ada Lake · Aisle · 12B');
+  choose('Phone');
+  choose('Change');
+  await expect('Milo Reed · Aisle · 12B');
+  check(app().defaultView.innerWidth === 390, 'Phone width');
+  choose('After');
+  await expect('Milo Reed · Window · 12A');
+  choose('Manual');
+  await until(() => status().startsWith('Manual'));
+  check(app().querySelector('input').value === '', 'Fresh manual form');
+  host.width = '375';
+  await load('./tour.html');
+  await expect('Lagoon');
+  check(!shell().querySelector('[aria-label=Version]'), 'Single version');
+  check(app().defaultView.innerWidth <= 375 && app().defaultView.innerHeight > 200, 'Compact host');
+  choose('Try Peach');
+  await expect('Peach');
+  const root = document.createElement('div');
+  root.style.height = '400px';
+  document.body.append(root);
+  const player = walkthrough(root, { title:'Missing target', after:'./palette.html', timeout:1000,
+    scenes:[{ title:'Retry', actions:[see('#missing')] }] });
+  root.querySelector('[aria-label=Playback] button').click();
+  await until(() => root.querySelector('footer').textContent.includes('#missing'));
+  player.destroy();
+  check(!root.children.length, 'Timeout and cleanup');
+  report.dataset.result = 'pass';
+} catch (error) {
+  report.textContent += `\n${error}`;
+  report.dataset.result = 'fail';
+}
+</script></body></html>

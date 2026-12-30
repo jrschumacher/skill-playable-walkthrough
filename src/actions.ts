@@ -1,0 +1,56 @@
+export const click = (selector: string) =>
+	({ kind: "click", selector }) as const;
+export const type = (selector: string, text: string) =>
+	({ kind: "type", selector, text }) as const;
+export const press = (selector: string, key: string) =>
+	({ kind: "press", selector, key }) as const;
+export const see = (selector: string, text = "") =>
+	({ kind: "see", selector, text }) as const;
+export const pause = (ms: number) => ({ kind: "pause", ms }) as const;
+export type Action = ReturnType<
+	typeof click | typeof type | typeof press | typeof see | typeof pause
+>;
+export type Scene = {
+	title: string;
+	hint?: string;
+	actions: readonly Action[];
+	beforeActions?: readonly Action[];
+};
+export type Options = {
+	title: string;
+	before?: string;
+	after: string;
+	scenes: readonly Scene[];
+	timeout?: number;
+};
+
+export function previewURL(path: string, base: string) {
+	const url = new URL(path, base);
+	if (
+		!["http:", "https:"].includes(url.protocol) ||
+		url.origin !== new URL(base).origin ||
+		url.username ||
+		url.password
+	) {
+		throw new Error("Use a trusted same-origin HTTP(S) preview.");
+	}
+	return url.href;
+}
+
+export function viewport(
+	width: number,
+	height: number,
+	phone: boolean,
+	compact: boolean,
+) {
+	if (compact) return { width, height, scale: 1 };
+	if (phone)
+		return {
+			width: 390,
+			height: 760,
+			scale: Math.min(1, width / 390, height / 760),
+		};
+	const desktop = Math.max(width, 1180);
+	const scale = width / desktop;
+	return { width: desktop, height: height / scale, scale };
+}

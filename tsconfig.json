@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "strict": true,
+    "noUncheckedIndexedAccess": true, "noEmitOnError": true,
+    "rootDir": "src", "outDir": "web/player", "declaration": true
+  },
+  "include": ["src"]
+}

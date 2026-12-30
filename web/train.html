@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline · Sample reservation</title>
+<style>
+body {margin:0;background:#f8f3e6;color:#152f32;font:18px/1.5 system-ui}
+header,main {max-width:880px;margin:auto;padding:22px 6%}
+header {display:flex;justify-content:space-between;font-size:15px}
+svg {display:block;width:100%;height:clamp(130px,31vh,330px)}
+h1 {font:normal clamp(34px,5vw,68px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:12px 0}
+p {margin:0 0 22px} small {font-weight:600;letter-spacing:.08em}
+input,button {font:inherit;border:1px solid #184b47;border-radius:6px;padding:12px 16px;box-sizing:border-box;max-width:100%}
+button {background:#184b47;color:white;cursor:pointer} button:hover {background:#28605c}
+label {display:block;font-size:16px;margin-bottom:6px}
+form,section {display:flex;gap:10px;flex-wrap:wrap;align-items:center} [hidden]{display:none}
+output {font-weight:600;margin-right:1rem}
+</style>
+<header><strong>◒ &nbsp; NORTHLINE</strong> Sample ticket</header>
+<svg viewBox="0 0 1200 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="1200" height="270" fill="#f5c69f"/><circle cx="710" cy="104" r="74" fill="#fff0c4"/>
+<path fill="#be7259" d="M0 165 170 67 303 151 432 60 655 176 804 103 890 146 1090 36 1200 103V270H0"/>
+<path fill="#346662" d="M0 105 320 202 480 129 680 209 960 100 1200 168V270H0"/>
+<path fill="#153d3d" d="M0 163Q230 245 574 230T1200 156V270H0"/>
+<path stroke="#142c31" stroke-width="9" d="M0 220H1200"/>
+<path fill="#fff4d7" d="M459 215V180H772Q805 180 832 215Z"/>
+<path stroke="#153d3d" stroke-width="11" stroke-dasharray="22 6" d="M469 195H795"/>
+<path stroke="#e15c35" stroke-width="6" d="M459 210H824"/></svg>
+<main><small>COASTAL EXPRESS &nbsp; / &nbsp; 08:40</small><h1>Bayport → Pine Ridge</h1>
+<p id="info"></p>
+<div id="entry"><label for="name">Passenger name</label><form><input id="name" required autocomplete="off" placeholder="Full name"><button id="save">Continue</button></form></div>
+<section hidden id="seats"><button id="window">12A · Window</button><button id="aisle">12B · Aisle</button></section>
+<section hidden id="ticket"><output></output><button id="edit">Edit name</button></section></main>
+<script>
+const get = id => document.getElementById(id);
+let seat = location.search === '?classic' ? 'Aisle · 12B' : '';
+get('info').textContent = seat ? 'A seat will be assigned automatically.' : 'Enter a name, then choose a seat.';
+function confirmSeat(choice) {
+  seat = choice;
+  get('seats').hidden = true;
+  get('ticket').hidden = false;
+  get('info').textContent = 'Reserved for this preview';
+  document.querySelector('output').textContent = `${get('name').value} · ${seat}`;
+}
+document.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  get('entry').hidden = true;
+  if (seat) return confirmSeat(seat);
+  get('info').textContent = 'Choose your seat';
+  get('seats').hidden = false;
+};
+get('window').onclick = () => confirmSeat('Window · 12A');
+get('aisle').onclick = () => confirmSeat('Aisle · 12B');
+get('edit').onclick = () => {
+  get('ticket').hidden = true;
+  get('entry').hidden = false;
+  get('info').textContent = seat;
+  get('save').textContent = 'Save name';
+};
+</script></html>

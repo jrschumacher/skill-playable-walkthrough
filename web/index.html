@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northline · Seat selection</title>
+<link rel="stylesheet" href="player/style.css">
+<body style="margin:0"><main style="height:100dvh"></main>
+<script type="module">
+import { walkthrough, click, type, press, see } from './player/index.js';
+const name = [type('#name', 'Ada Lake'), press('#name', 'Enter')];
+walkthrough(document.querySelector('main'), {
+  title: 'Choose a seat', before: './train.html?classic', after: './train.html',
+  scenes: [
+    { title: 'Reserve a window seat', hint: 'Compare automatic assignment with choosing your own seat.',
+      beforeActions: [...name, see('output', 'Aisle')],
+      actions: [...name, click('#window'), see('output', 'Window')] },
+    { title: 'Change the passenger', hint: 'Edit a name without losing the reservation.',
+      beforeActions: [...name, click('#edit'), type('#name', 'Milo Reed'), click('#save'), see('output', 'Milo Reed')],
+      actions: [...name, click('#window'), click('#edit'), type('#name', 'Milo Reed'), click('#save'), see('output', 'Milo Reed · Window')] }
+  ]
+});
+</script></body></html>
