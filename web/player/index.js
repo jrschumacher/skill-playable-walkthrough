@@ -1,6 +1,28 @@
-import { previewURL, viewport } from "./actions.js";
+import { previewURL, viewport, } from "./actions.js";
 import { play } from "./play.js";
 export { click, type, press, see, pause, } from "./actions.js";
+function applyTheme(shell, theme) {
+    const keys = [
+        "ink",
+        "muted",
+        "panel",
+        "stage",
+        "accent",
+        "onAccent",
+        "hover",
+        "focus",
+        "font",
+        "headingFont",
+        "radius",
+    ];
+    for (const key of keys) {
+        const value = theme[key];
+        if (value)
+            shell.style.setProperty(`--${key}`, value);
+        else
+            shell.style.removeProperty(`--${key}`);
+    }
+}
 function node(tag, text = "") {
     const el = document.createElement(tag);
     el.textContent = text;
@@ -37,6 +59,9 @@ export function walkthrough(root, options) {
     let run = new AbortController();
     const shell = node("div");
     shell.className = "walkthrough";
+    const theme = options.theme;
+    if (theme && typeof theme !== "function")
+        applyTheme(shell, theme);
     const rail = node("aside"), stage = node("section"), bar = node("header"), view = node("div");
     const status = node("footer");
     status.setAttribute("role", "status");
@@ -112,6 +137,15 @@ export function walkthrough(root, options) {
             const doc = frame.contentDocument;
             if (!doc)
                 return stop("Cannot access preview. Check its origin and framing policy.");
+            if (typeof theme === "function") {
+                try {
+                    applyTheme(shell, theme(doc));
+                }
+                catch (error) {
+                    applyTheme(shell, {});
+                    return stop(`Theme failed: ${String(error)}. Choose the scene to retry.`);
+                }
+            }
             if (manual)
                 return stop("Manual mode. Choose Play to restart.");
             for (const event of [

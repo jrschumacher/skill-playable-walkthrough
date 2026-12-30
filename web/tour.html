@@ -6,6 +6,11 @@
 import { walkthrough, click, see } from './player/index.js';
 walkthrough(document.querySelector('main'), {
   title: 'Mix a palette', after: './palette.html',
+  theme: {
+    ink: '#191a29', muted: '#524663', panel: '#f6f1ff', stage: '#e5dbff',
+    accent: '#191a29', onAccent: '#ffffff', hover: '#ddd1f7',
+    headingFont: 'Georgia, serif', radius: '1.5rem'
+  },
   scenes: ['Lagoon', 'Peach'].map(color => ({
     title: `Try ${color}`, actions: [click(`#${color}`), see('output', color)]
   }))

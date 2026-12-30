@@ -16,7 +16,24 @@ export type Scene = {
 	actions: readonly Action[];
 	beforeActions?: readonly Action[];
 };
+export type Theme = Partial<
+	Record<
+		| "ink"
+		| "muted"
+		| "panel"
+		| "stage"
+		| "accent"
+		| "onAccent"
+		| "hover"
+		| "focus"
+		| "font"
+		| "headingFont"
+		| "radius",
+		string
+	>
+>;
 export type Options = {
+	theme?: Theme | ((preview: Document) => Theme);
 	title: string;
 	before?: string;
 	after: string;

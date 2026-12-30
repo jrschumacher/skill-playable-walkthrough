@@ -4,11 +4,15 @@
 	--panel: #191e21;
 	--stage: #101416;
 	--accent: #a5efd3;
+	--onAccent: var(--stage);
+	--hover: #30393b;
+	--focus: var(--accent);
+	--font: system-ui, sans-serif;
+	--headingFont: var(--font);
+	--radius: 0.5rem;
 	color: var(--ink);
 	background: var(--stage);
-	font:
-		16px / 1.5 system-ui,
-		sans-serif;
+	font: 16px / 1.5 var(--font);
 	height: 100%;
 	container: player / inline-size;
 }
@@ -22,6 +26,7 @@
 	overflow: auto;
 }
 .walkthrough h1 {
+	font-family: var(--headingFont);
 	margin: 0 0.75rem;
 	font-size: 1.4rem;
 	line-height: 1.2;
@@ -47,28 +52,28 @@
 .walkthrough header div {
 	background: var(--panel);
 	display: flex;
-	border-radius: 0.5rem;
+	border-radius: var(--radius);
 }
 .walkthrough button {
 	background: transparent;
 	color: inherit;
-	font: 600 0.9rem / 1.4 system-ui;
+	font: 600 0.9rem / 1.4 var(--font);
 	cursor: pointer;
 	border: 0;
-	border-radius: 0.5rem;
+	border-radius: var(--radius);
 	min-height: 44px;
 	padding: 0.7rem 0.85rem;
 	text-align: left;
 }
 .walkthrough button:hover {
-	background: #30393b;
+	background: var(--hover);
 }
 .walkthrough button:focus-visible {
-	outline: 2px solid var(--accent);
+	outline: 2px solid var(--focus);
 	outline-offset: 2px;
 }
 .walkthrough button[aria-pressed="true"] {
-	color: var(--stage);
+	color: var(--onAccent);
 	background: var(--accent);
 }
 .walkthrough .wt-scenes {
@@ -78,7 +83,7 @@
 .walkthrough small {
 	display: block;
 	margin-top: 0.35rem;
-	font: 400 0.85rem / 1.5 system-ui;
+	font: 400 0.85rem / 1.5 var(--font);
 }
 .walkthrough .wt-view {
 	position: relative;

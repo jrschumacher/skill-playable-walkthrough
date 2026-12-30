@@ -58,6 +58,31 @@ Copy [web/player](web/player) beside your demo page. Give the mount point a heig
 
 Choose **Desktop** (at least 1180 pixels wide), **Tablet** (768 × 1024), or **Phone** (390 × 760). The player scales the viewport to fit without emulating touch input. At container widths of 860 pixels or less, it hides the size controls and uses the available width. Widening the container restores the selected size without restarting the scene.
 
+## Match the preview's theme
+
+Pass a `theme` object to `walkthrough()` to keep the controls consistent across versions. The [palette tour](web/tour.html) uses this approach. Omit `theme` to keep the dark default.
+
+```js
+const theme = {
+  panel: '#f8f3e6', stage: '#e4dece', ink: '#152f32', muted: '#405753',
+  accent: '#184b47', onAccent: 'white', hover: '#dedac8', focus: '#184b47',
+  font: 'system-ui, sans-serif', headingFont: 'Georgia, serif', radius: '6px'
+};
+```
+
+To use each build's own styles, pass a synchronous function instead. The player calls it with the preview document on each frame load, including Manual mode. The [train demo](web/index.html) reads the page background, text, heading font and primary button styles this way. Changes inside the app after load do not trigger another read.
+
+```js
+function theme(preview) {
+  const primary = preview.querySelector('[data-primary]');
+  if (!primary) return {};
+  const style = getComputedStyle(primary);
+  return { accent: style.backgroundColor, onAccent: style.color, radius: style.borderRadius };
+}
+```
+
+Use CSS values. Each player styles only its own shell. Missing keys use the defaults. Load custom fonts in the host page too. Check text, hover, selection and focus contrast against both the rail (`panel`) and the area around the preview (`stage`).
+
 ## Integration limits
 
 Use trusted, disposable, same-origin pages **on a dedicated preview origin**. The player reads and operates the frame DOM. A framed app can also access its parent, cookies, storage, and the network. Reloading resets in-memory state only. Isolate sample data and disable real side effects in the app. Check the browser network log before sharing.

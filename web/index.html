@@ -8,6 +8,16 @@ import { walkthrough, click, type, press, see } from './player/index.js';
 const name = [type('#name', 'Ada Lake'), press('#name', 'Enter')];
 walkthrough(document.querySelector('main'), {
   title: 'Choose a seat', before: './train.html?classic', after: './train.html',
+  theme(preview) {
+    const surface = getComputedStyle(preview.body);
+    const button = getComputedStyle(preview.querySelector('#save'));
+    return {
+      ink: surface.color, panel: surface.backgroundColor, font: surface.fontFamily,
+      headingFont: getComputedStyle(preview.querySelector('h1')).fontFamily,
+      accent: button.backgroundColor, onAccent: button.color, radius: button.borderRadius,
+      stage: '#e4dece', muted: '#405753', hover: '#dedac8'
+    };
+  },
   scenes: [
     { title: 'Reserve a window seat', hint: 'Compare automatic assignment with choosing your own seat.',
       beforeActions: [...name, see('output', 'Aisle')],
