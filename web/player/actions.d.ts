@@ -21,8 +21,14 @@ export declare const pause: (ms: number) => {
     readonly kind: "pause";
     readonly ms: number;
 };
-export type Action = ReturnType<typeof click | typeof type | typeof press | typeof see | typeof pause>;
+export declare const callout: (text: string, ms?: number) => {
+    readonly kind: "callout";
+    readonly text: string;
+    readonly ms: number;
+};
+export type Action = ReturnType<typeof click | typeof type | typeof press | typeof see | typeof pause | typeof callout>;
 export type Scene = {
+    id?: string;
     title: string;
     hint?: string;
     actions: readonly Action[];
@@ -30,6 +36,7 @@ export type Scene = {
 };
 export type Theme = Partial<Record<"ink" | "muted" | "panel" | "stage" | "accent" | "onAccent" | "hover" | "focus" | "font" | "headingFont" | "radius", string>>;
 export type Options = {
+    deepLinks?: boolean;
     theme?: Theme | ((preview: Document) => Theme);
     title: string;
     before?: string;
@@ -49,6 +56,12 @@ declare const devices: {
     };
 };
 export type Viewport = "Desktop" | keyof typeof devices;
+export declare function readLink(url: URL, ids: string[], hasBefore: boolean): {
+    selected: number;
+    original: boolean;
+    mode: Viewport;
+};
+export declare function sceneLink(base: string, id: string, version: string, mode: Viewport): string;
 export declare function viewport(width: number, height: number, mode: Viewport, compact: boolean): {
     width: number;
     height: number;

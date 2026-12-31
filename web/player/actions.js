@@ -3,6 +3,7 @@ export const type = (selector, text) => ({ kind: "type", selector, text });
 export const press = (selector, key) => ({ kind: "press", selector, key });
 export const see = (selector, text = "") => ({ kind: "see", selector, text });
 export const pause = (ms) => ({ kind: "pause", ms });
+export const callout = (text, ms = 2400) => ({ kind: "callout", text, ms });
 export function previewURL(path, base) {
     const url = new URL(path, base);
     if (!["http:", "https:"].includes(url.protocol) ||
@@ -17,6 +18,24 @@ const devices = {
     Tablet: { width: 768, height: 1024 },
     Phone: { width: 390, height: 760 },
 };
+export function readLink(url, ids, hasBefore) {
+    const params = url.searchParams;
+    const selected = Math.max(0, ids.indexOf(params.get("scene") ?? ""));
+    const original = hasBefore && params.get("version") === "before";
+    const size = params.get("viewport");
+    const mode = size === "phone" ? "Phone" : size === "tablet" ? "Tablet" : "Desktop";
+    return { selected, original, mode };
+}
+export function sceneLink(base, id, version, mode) {
+    const url = new URL(base);
+    url.searchParams.set("scene", id);
+    if (version)
+        url.searchParams.set("version", version);
+    else
+        url.searchParams.delete("version");
+    url.searchParams.set("viewport", mode.toLowerCase());
+    return url.href;
+}
 export function viewport(width, height, mode, compact) {
     if (compact)
         return { width, height, scale: 1 };

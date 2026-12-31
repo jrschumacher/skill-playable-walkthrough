@@ -1,39 +1,35 @@
-async function delay(ms, signal) {
-    signal.throwIfAborted();
-    await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-            signal.removeEventListener("abort", cancel);
-            resolve();
-        }, ms);
-        function cancel() {
-            clearTimeout(timer);
-            reject(signal.reason);
-        }
-        signal.addEventListener("abort", cancel, { once: true });
-    });
-    signal.throwIfAborted();
+import { playbackClock } from "./clock.js";
+function visible(el) {
+    return (el.isConnected &&
+        el.getClientRects().length > 0 &&
+        (el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ??
+            (getComputedStyle(el).visibility === "visible" &&
+                getComputedStyle(el).opacity !== "0")));
 }
-async function find(doc, action, timeout, signal) {
-    const end = performance.now() + timeout;
+function enabled(el) {
+    return (!el.matches(":disabled") && !el.closest("[inert],[aria-disabled=true]"));
+}
+async function find(doc, action, timeout, clock) {
+    let remaining = timeout;
     do {
-        signal.throwIfAborted();
+        await clock.wait(0);
         for (const el of doc.querySelectorAll(action.selector)) {
-            if (!el.getClientRects().length ||
-                getComputedStyle(el).visibility !== "visible")
+            if (!visible(el))
                 continue;
             if (action.kind === "see") {
                 // biome-ignore lint/performance/useDomNodeTextContent: hidden text must not satisfy a scene
                 if (el.innerText.includes(action.text))
                     return el;
             }
-            else if (!el.matches(":disabled,[aria-disabled=true]"))
+            else if (enabled(el))
                 return el;
         }
-        await delay(40, signal);
-    } while (performance.now() < end);
+        await clock.wait(40);
+        remaining -= 40;
+    } while (remaining > 0);
     throw Error(`Timed out: ${action.kind} ${action.selector}${action.kind === "see" ? ` ${action.text}` : ""}`);
 }
-async function point(el, signal) {
+async function point(el, clock) {
     const box = el.getBoundingClientRect();
     const ring = el.ownerDocument.createElement("span");
     Object.assign(ring.style, {
@@ -51,13 +47,13 @@ async function point(el, signal) {
     (el.closest("dialog[open]") ?? el.ownerDocument.body).append(ring);
     ring.animate({ scale: [1.3, 0.75], opacity: [1, 0.3] }, 380);
     try {
-        await delay(380, signal);
+        await clock.wait(380);
     }
     finally {
         ring.remove();
     }
 }
-async function write(el, text, calm, signal) {
+async function write(el, text, calm, clock) {
     const win = el.ownerDocument.defaultView;
     if (!win ||
         !(el instanceof win.HTMLInputElement ||
@@ -68,17 +64,15 @@ async function write(el, text, calm, signal) {
     }
     el.focus();
     el.select();
-    for (const letter of calm ? [text] : [...text]) {
-        if (!calm)
-            await delay(55, signal);
-        signal.throwIfAborted();
-        if (!el.isConnected)
-            throw Error("Field was replaced while typing.");
+    for (const letter of calm || !text ? [text] : [...text]) {
+        await clock.wait(calm ? 0 : 55);
+        if (!visible(el) || !enabled(el) || el.readOnly)
+            throw Error("Field changed while typing.");
         el.setRangeText(letter, el.selectionStart ?? 0, el.selectionEnd ?? 0, "end");
         el.dispatchEvent(new win.InputEvent("input", {
             bubbles: true,
             data: letter,
-            inputType: "insertText",
+            inputType: text ? "insertText" : "deleteContentBackward",
         }));
     }
 }
@@ -88,38 +82,49 @@ function keydown(el, key) {
         throw Error("Preview closed.");
     el.focus();
     const handled = !el.dispatchEvent(new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-    if (handled || key !== "Enter" || !el.isConnected)
+    if (handled || key !== "Enter" || !visible(el) || !enabled(el))
         return;
     if (el instanceof win.HTMLInputElement)
         el.form?.requestSubmit();
     else if (el instanceof win.HTMLButtonElement)
         el.click();
 }
-export async function play(doc, actions, calm, timeout, signal) {
+export async function play(doc, actions, calm, timeout, signal, clock = playbackClock(signal), annotate = () => { }, onPaused = () => { }) {
     if (!calm)
-        await delay(650, signal);
+        await clock.wait(650);
     for (const action of actions) {
-        if (action.kind === "pause") {
-            await delay(action.ms, signal);
-            continue;
+        await clock.wait(0);
+        if ("ms" in action) {
+            if (action.kind === "callout")
+                annotate(action.text);
+            await clock.wait(action.ms);
+            if (action.kind === "callout")
+                annotate("");
         }
-        const el = await find(doc, action, timeout, signal);
-        signal.throwIfAborted();
-        el.scrollIntoView({ block: "nearest", behavior: "instant" });
-        if (action.kind === "see")
-            continue;
-        if (!calm)
-            await point(el, signal);
-        signal.throwIfAborted();
-        if (!el.isConnected)
-            throw Error(`Target changed: ${action.selector}`);
-        if (action.kind === "click")
-            el.click();
-        else if (action.kind === "press")
-            keydown(el, action.key);
-        else
-            await write(el, action.text, calm, signal);
-        if (!calm)
-            await delay(400, signal);
+        else {
+            const el = await find(doc, action, timeout, clock);
+            signal.throwIfAborted();
+            el.scrollIntoView({ block: "nearest", behavior: "instant" });
+            if (action.kind !== "see") {
+                if (!calm)
+                    await point(el, clock);
+                signal.throwIfAborted();
+                if (!visible(el) || !enabled(el) || !el.matches(action.selector))
+                    throw Error(`Target changed: ${action.selector}`);
+                if (action.kind === "click")
+                    el.click();
+                else if (action.kind === "press")
+                    keydown(el, action.key);
+                else
+                    await write(el, action.text, calm, clock);
+            }
+        }
+        if (clock.finishAction())
+            onPaused();
+        if (!calm &&
+            "selector" in action &&
+            action.kind !== "see" &&
+            action !== actions.at(-1))
+            await clock.wait(400);
     }
 }

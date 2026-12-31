@@ -7,10 +7,18 @@ export const press = (selector: string, key: string) =>
 export const see = (selector: string, text = "") =>
 	({ kind: "see", selector, text }) as const;
 export const pause = (ms: number) => ({ kind: "pause", ms }) as const;
+export const callout = (text: string, ms = 2400) =>
+	({ kind: "callout", text, ms }) as const;
 export type Action = ReturnType<
-	typeof click | typeof type | typeof press | typeof see | typeof pause
+	| typeof click
+	| typeof type
+	| typeof press
+	| typeof see
+	| typeof pause
+	| typeof callout
 >;
 export type Scene = {
+	id?: string;
 	title: string;
 	hint?: string;
 	actions: readonly Action[];
@@ -33,6 +41,7 @@ export type Theme = Partial<
 	>
 >;
 export type Options = {
+	deepLinks?: boolean;
 	theme?: Theme | ((preview: Document) => Theme);
 	title: string;
 	before?: string;
@@ -59,6 +68,30 @@ const devices = {
 	Phone: { width: 390, height: 760 },
 };
 export type Viewport = "Desktop" | keyof typeof devices;
+
+export function readLink(url: URL, ids: string[], hasBefore: boolean) {
+	const params = url.searchParams;
+	const selected = Math.max(0, ids.indexOf(params.get("scene") ?? ""));
+	const original = hasBefore && params.get("version") === "before";
+	const size = params.get("viewport");
+	const mode: Viewport =
+		size === "phone" ? "Phone" : size === "tablet" ? "Tablet" : "Desktop";
+	return { selected, original, mode };
+}
+
+export function sceneLink(
+	base: string,
+	id: string,
+	version: string,
+	mode: Viewport,
+) {
+	const url = new URL(base);
+	url.searchParams.set("scene", id);
+	if (version) url.searchParams.set("version", version);
+	else url.searchParams.delete("version");
+	url.searchParams.set("viewport", mode.toLowerCase());
+	return url.href;
+}
 
 export function viewport(
 	width: number,

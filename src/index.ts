@@ -3,10 +3,14 @@ import {
 	type Theme,
 	type Viewport,
 	previewURL,
+	readLink,
+	sceneLink,
 	viewport,
 } from "./actions.js";
 import { play } from "./play.js";
+import { playbackClock } from "./clock.js";
 export {
+	callout,
 	click,
 	type,
 	press,
@@ -77,10 +81,18 @@ export function walkthrough(root: HTMLElement, options: Options) {
 	const before = options.before && previewURL(options.before, location.href);
 	const calm = matchMedia("(prefers-reduced-motion: reduce)");
 	const modes: Viewport[] = ["Desktop", "Tablet", "Phone"];
-	let mode: Viewport = "Desktop";
-	let manual = calm.matches,
-		original = false,
-		selected = 0;
+	const ids = scenes.map((scene, i) => scene.id ?? String(i + 1));
+	if (
+		options.deepLinks &&
+		(new Set(ids).size !== ids.length || ids.includes(""))
+	)
+		throw Error("Use unique nonempty scene IDs.");
+	let { mode, original, selected } = readLink(
+		new URL(options.deepLinks ? location.href : location.origin),
+		ids,
+		Boolean(before),
+	);
+	let manual = calm.matches;
 	let run = new AbortController();
 	const shell = node("div");
 	shell.className = "walkthrough";
@@ -96,7 +108,7 @@ export function walkthrough(root: HTMLElement, options: Options) {
 	const list = choices(
 		"Scenes",
 		scenes.map((s) => s.title),
-		0,
+		selected,
 		(i) => {
 			selected = i;
 			replay();
@@ -116,12 +128,12 @@ export function walkthrough(root: HTMLElement, options: Options) {
 	);
 	if (before)
 		bar.append(
-			choices("Version", ["Before", "After"], 1, (i) => {
+			choices("Version", ["Before", "After"], original ? 0 : 1, (i) => {
 				original = i === 0;
 				replay();
 			}),
 		);
-	const size = choices("Viewport", modes, 0, (i) => {
+	const size = choices("Viewport", modes, modes.indexOf(mode), (i) => {
 		mode = modes[i] ?? "Desktop";
 		replay();
 	});
@@ -133,7 +145,22 @@ export function walkthrough(root: HTMLElement, options: Options) {
 		}),
 		size,
 	);
-	stage.append(bar, view, status);
+	const controls = node("div");
+	controls.className = "wt-controls";
+	const toggle = node("button", "Pause");
+	const step = node("button", "Step");
+	toggle.type = "button";
+	step.type = "button";
+	const speed = node("select");
+	speed.setAttribute("aria-label", "Playback speed");
+	for (const rate of [0.5, 1, 1.5, 2])
+		speed.add(new Option(`${rate}×`, String(rate)));
+	speed.value = "1";
+	controls.append(toggle, step, speed);
+	const footer = node("div");
+	footer.className = "wt-footer";
+	footer.append(status, controls);
+	stage.append(bar, view, footer);
 	const layout = node("div");
 	layout.className = "wt-layout";
 	layout.append(rail, stage);
@@ -164,12 +191,54 @@ export function walkthrough(root: HTMLElement, options: Options) {
 		const controller = new AbortController();
 		run = controller;
 		const { signal } = controller;
+		const clock = playbackClock(signal, Number(speed.value));
+		const note = node("div");
+		note.className = "wt-note";
+		note.setAttribute("role", "status");
+		note.hidden = true;
+		toggle.textContent = "Pause";
+		toggle.disabled = manual;
+		step.disabled = true;
+		speed.onchange = () => clock.setSpeed(Number(speed.value));
+		function paused() {
+			toggle.textContent = "Resume";
+			step.disabled = false;
+			status.textContent = "Paused";
+		}
+		toggle.onclick = () => {
+			if (toggle.textContent === "Pause") {
+				clock.pause();
+				paused();
+			} else {
+				clock.resume();
+				toggle.textContent = "Pause";
+				step.disabled = true;
+				status.textContent = "Playing";
+			}
+		};
+		step.onclick = () => {
+			step.disabled = true;
+			status.textContent = "Playing one action";
+			clock.step();
+		};
 		const scene = scenes[selected];
 		if (!scene) throw Error("Unknown scene.");
+		if (options.deepLinks) {
+			const version = before ? (original ? "before" : "after") : "";
+			const href = sceneLink(
+				location.href,
+				ids[selected] ?? "1",
+				version,
+				mode,
+			);
+			if (href !== location.href) history.replaceState(history.state, "", href);
+		}
 		const actions = original
 			? (scene.beforeActions ?? scene.actions)
 			: scene.actions;
 		const frame = node("iframe");
+		// A form can render before slow images finish and load fires.
+		frame.inert = true;
 		frame.title = `${title}: ${scene.title}${before ? (original ? " (Before)" : " (After)") : ""}`;
 		status.textContent = "Loading preview…";
 		function stop(message: string) {
@@ -181,7 +250,35 @@ export function walkthrough(root: HTMLElement, options: Options) {
 			() => stop("Preview timed out. Choose the scene to retry."),
 			timeout,
 		);
-		signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
+		signal.addEventListener(
+			"abort",
+			() => {
+				clearTimeout(timer);
+				frame.inert = false;
+				toggle.disabled = true;
+				step.disabled = true;
+				note.hidden = true;
+			},
+			{ once: true },
+		);
+		function takeOver(event: Event) {
+			if (event.isTrusted) stop("You’re in control. Choose a scene to replay.");
+		}
+		if (!manual)
+			shell.addEventListener(
+				"keydown",
+				(event) => {
+					if (
+						event.key === "Tab" &&
+						!toggle.disabled &&
+						toggle.textContent === "Pause"
+					) {
+						clock.pause();
+						paused();
+					}
+				},
+				{ capture: true, signal },
+			);
 		frame.addEventListener(
 			"load",
 			async () => {
@@ -208,23 +305,30 @@ export function walkthrough(root: HTMLElement, options: Options) {
 					"wheel",
 					"beforeinput",
 				]) {
-					doc.addEventListener(
-						event,
-						(e) => {
-							if (e.isTrusted)
-								stop("You’re in control. Choose a scene to replay.");
-						},
-						{ capture: true, signal },
-					);
+					doc.addEventListener(event, takeOver, { capture: true, signal });
 				}
+				frame.inert = false;
 				frame.addEventListener(
 					"load",
 					() => stop("Preview navigated. Choose a scene to restart."),
 					{ signal },
 				);
-				status.textContent = `Playing · ${scene.title}`;
+				if (toggle.textContent === "Pause")
+					status.textContent = `Playing · ${scene.title}`;
 				try {
-					await play(doc, actions, calm.matches, timeout, signal);
+					await play(
+						doc,
+						actions,
+						calm.matches,
+						timeout,
+						signal,
+						clock,
+						(text) => {
+							note.textContent = text;
+							note.hidden = !text;
+						},
+						paused,
+					);
 					stop("Finished. Try it yourself or replay a scene.");
 				} catch (error) {
 					stop(`${String(error)}. Choose the scene to retry.`);
@@ -233,7 +337,7 @@ export function walkthrough(root: HTMLElement, options: Options) {
 			{ once: true, signal },
 		);
 		frame.src = original && before ? before : after;
-		view.replaceChildren(frame);
+		view.replaceChildren(frame, note);
 		fit();
 	}
 	replay();

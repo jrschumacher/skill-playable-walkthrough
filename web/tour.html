@@ -5,6 +5,7 @@
 <script type="module">
 import { walkthrough, click, see } from './player/index.js';
 walkthrough(document.querySelector('main'), {
+  deepLinks: true,
   title: 'Mix a palette', after: './palette.html',
   theme: {
     ink: '#191a29', muted: '#524663', panel: '#f6f1ff', stage: '#e5dbff',
@@ -12,7 +13,7 @@ walkthrough(document.querySelector('main'), {
     headingFont: 'Georgia, serif', radius: '1.5rem'
   },
   scenes: ['Lagoon', 'Peach'].map(color => ({
-    title: `Try ${color}`, actions: [click(`#${color}`), see('output', color)]
+    id: color.toLowerCase(), title: `Try ${color}`, actions: [click(`#${color}`), see('output', color)]
   }))
 });
 </script></body></html>

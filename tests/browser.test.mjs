@@ -21,9 +21,9 @@ for (const reduced of [false, true]) {
 					"--no-first-run",
 					`--user-data-dir=${profile}`,
 					...(reduced ? ["--force-prefers-reduced-motion"] : []),
-					"--virtual-time-budget=60000",
+					"--virtual-time-budget=90000",
 					"--dump-dom",
-					"http://127.0.0.1:8746/test.html?virtual",
+					`http://127.0.0.1:8746/test.html?virtual&motion=${reduced ? 'reduce' : 'normal'}`,
 				],
 				{ timeout: 60000 },
 			);

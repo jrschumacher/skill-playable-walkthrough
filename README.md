@@ -4,6 +4,8 @@ Show a task in a working web app. Let the viewer interrupt it, try their own inp
 
 ## Try the examples
 
+Open the [seat comparison](https://jrschumacher.github.io/skill-playable-walkthrough/?scene=reserve&version=after&viewport=desktop) or [palette tour](https://jrschumacher.github.io/skill-playable-walkthrough/tour.html) on GitHub Pages. To run locally:
+
 ```sh
 git clone https://github.com/jrschumacher/skill-playable-walkthrough.git
 cd skill-playable-walkthrough
@@ -53,6 +55,19 @@ Copy [web/player](web/player) beside your demo page. Give the mount point a heig
 | `press(selector, key)` | Sends a cancelable keydown. Unhandled Enter submits an input's form or clicks a button. |
 | `see(selector, text?)` | Waits for a visible match containing the given rendered text. |
 | `pause(ms)` | Leaves time to read a result. |
+| `callout(text, ms = 2400)` | Displays a temporary caption over the preview. The caption accepts plain text. |
+
+Select **Pause** to hold the script, then **Step** to complete one action or **Resume** to continue. The speed menu changes the pace from 0.5× to 2×. These controls affect the script only. The app's own timers and animations keep running. Keyboard navigation with Tab in the controls pauses playback. Interacting with the loaded preview ends automation for that run.
+
+## Share a scene
+
+Set `deepLinks: true` on one player per page and give each scene a unique, stable `id`, such as `rename`. Without IDs, scenes use their one-based positions. Copy the address bar after choosing a scene, version and viewport. For example, [edit the passenger in the earlier tablet view](https://jrschumacher.github.io/skill-playable-walkthrough/?scene=rename&version=before&viewport=tablet). The link starts the scene from scratch. It doesn't include manual edits or playback progress. The player preserves unrelated query parameters and the fragment. Review the complete URL before sharing. A loopback URL works only on a machine serving the demo locally.
+
+## Export a portable ZIP
+
+From the checkout, run `python3 scripts/export.py` for the examples, or `python3 scripts/export.py path/to/demo review.zip` for a custom demo. Requires Python 3.9+ with no extra packages. Use a clean static directory with `index.html`, `player/` and all required assets. Use relative asset URLs. The exporter packages the directory, excluding root `test.html`, type declarations and source maps. It rejects symlinks, hidden paths and some sensitive file types. Review the contents for secrets and external requests yourself. Existing archives are never overwritten.
+
+Extract the archive and follow `START.txt` to serve `site/` on loopback. No checkout, package install, or build is needed to run the exported examples.
 
 `timeout` defaults to 6000 ms per load or lookup. Choose a scene to retry after an error. Replay and selecting a different version, mode, or size reload the frame. Reduced motion starts in Manual mode.
 

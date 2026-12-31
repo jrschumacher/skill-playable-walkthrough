@@ -40,6 +40,9 @@ Use `click(selector)` for a real control and `type(selector, text)` to replace a
 
 ## Test and present
 
+For a standalone page, set `deepLinks: true` and assign stable scene IDs. Verify a copied URL opens the intended version, viewport and scene. For embedded players, leave URL handling to the host unless requested. Use `callout(text, ms)` sparingly for a change the action alone cannot explain. Check that it leaves the target visible on a phone.
+
 - Play every scene on Desktop, Tablet, and Phone for each version. Inspect the rendered result independently of the footer. Check that narrow hosts hide the size controls and use the available width. Check keyboard controls, reduced motion, console errors, and unexpected requests.
 - Replay twice and change versions during playback. Type into the preview mid-scene. Verify that your edit survives past the scheduled end. Check that manual mode lets a reviewer complete the task.
 - Open the tested preview and provide a durable folder or zip plus the launch command. State which versions were used, what was simulated, and what remains untested. Suggest one comparison to try. Publish only when authorized.
+- To export, run `python3 scripts/export.py /path/to/clean-demo /path/to/review.zip` from the skill directory. Inspect the ZIP and test an extracted copy using `START.txt` before sharing.

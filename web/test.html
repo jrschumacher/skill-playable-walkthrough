@@ -3,7 +3,8 @@
 <link rel="stylesheet" href="player/style.css">
 <body><pre>Running…</pre><iframe width="1200" height="720" title="Test host"></iframe>
 <script type="module">
-import { walkthrough, see } from './player/index.js';
+import { walkthrough, see, click, type } from './player/index.js';
+import { play } from './player/play.js';
 const host = document.querySelector('iframe');
 const report = document.querySelector('pre');
 const shell = () => host.contentDocument;
@@ -35,8 +36,50 @@ async function expect(text) {
   check(app().querySelector('output').innerText === text, text);
 }
 try {
+  const requested = new URLSearchParams(location.search).get('motion');
+  if (requested) check(matchMedia('(prefers-reduced-motion: reduce)').matches === (requested === 'reduce'), 'Motion preference');
+  const issues = [];
+  const fixture = document.createElement('div');
+  document.body.append(fixture);
+  const loading = walkthrough(fixture, { title:'Loading', after:'./palette.html', scenes:[{title:'Load',actions:[]}] });
+  if (!fixture.querySelector('iframe').inert) issues.push('frame accepts input before takeover listeners');
+  loading.destroy();
+  fixture.innerHTML = '<input id="prefilled" value="old"><button id="stale">Hide</button><button class="dup" style="opacity:0">Hidden</button><button class="dup">Shown</button>';
+  const field = fixture.querySelector('input');
+  const stale = fixture.querySelector('#stale');
+  const activated = [];
+  fixture.onclick = e => activated.push(e.target.textContent);
+  const signal = new AbortController().signal;
+  await play(document, [type('#prefilled', '')], false, 1000, signal);
+  if (field.value) issues.push('empty replacement retained old text');
+  await play(document, [click('.dup')], true, 1000, signal);
+  if (activated[0] !== 'Shown') issues.push('transparent duplicate activated');
+  const hideOnPulse = new MutationObserver(() => { stale.hidden = true; });
+  hideOnPulse.observe(document.body, {childList:true});
+  try {
+    await play(document, [click('#stale')], false, 1000, signal);
+    issues.push('hidden target accepted during pulse');
+  } catch (error) { if (!String(error).includes('Target changed')) throw error; }
+  hideOnPulse.disconnect();
+  if (activated.includes('Hide')) issues.push('hidden control clicked');
+  fixture.remove();
+  check(!issues.length, issues.join('; ') || 'Playback safeguards');
   await load('./index.html');
+  const rate = shell().querySelector('select');
+  rate.value = '2';
+  rate.dispatchEvent(new Event('change'));
+  choose('Reserve');
+  choose('Pause');
+  await until(() => app()?.querySelector('#name'));
+  check(app().querySelector('#name').value === '', 'Paused before typing');
+  choose('Step');
+  await until(() => status() === 'Paused');
+  check(app().querySelector('#name').value === 'Ada Lake' && !app().querySelector('#entry').hidden, 'Step advances one action');
+  choose('Resume');
+  await until(() => shell().querySelector('.wt-note:not([hidden])'));
+  check(shell().querySelector('.wt-note').textContent.includes('window'), 'Visible callout');
   await expect('Ada Lake · Window · 12A');
+  check(!shell().querySelector('iframe').inert, 'Preview ready for takeover');
   const selectedColor = () => getComputedStyle(shell().querySelector('button[aria-pressed=true]')).backgroundColor;
   check(selectedColor() === getComputedStyle(app().querySelector('#save')).backgroundColor, 'Use preview button color');
   check(getComputedStyle(shell().querySelector('h1')).fontFamily === getComputedStyle(app().querySelector('h1')).fontFamily, 'Use preview title font');
@@ -59,6 +102,10 @@ try {
   }
   choose('Phone');
   choose('Change');
+  await expect('Milo Reed · Aisle · 12B');
+  const shared = new URL(shell().URL);
+  check(shared.searchParams.get('scene') === 'rename' && shared.searchParams.get('version') === 'before' && shared.searchParams.get('viewport') === 'phone', 'Shareable link');
+  await load(shared.href);
   await expect('Milo Reed · Aisle · 12B');
   check(app().defaultView.innerWidth === 390, 'Phone width');
   choose('After');

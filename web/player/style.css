@@ -97,6 +97,48 @@
 	border-radius: 0.7rem;
 	background: white;
 }
+.walkthrough .wt-footer,
+.walkthrough .wt-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.25rem;
+}
+.walkthrough .wt-controls {
+	flex: none;
+}
+.walkthrough .wt-controls button,
+.walkthrough select {
+	padding: 0.45rem;
+	font-size: 0.85rem;
+}
+.walkthrough select {
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--panel);
+	color: var(--ink);
+	font-family: var(--font);
+	min-height: 44px;
+}
+.walkthrough button:disabled {
+	opacity: 0.55;
+	cursor: default;
+	background: transparent;
+}
+.walkthrough .wt-note {
+	position: absolute;
+	bottom: 1rem;
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: 90%;
+	background: var(--accent);
+	color: var(--onAccent);
+	padding: 0.6rem 1rem;
+	border-radius: var(--radius);
+	pointer-events: none;
+	overflow-wrap: anywhere;
+}
 .walkthrough footer {
 	padding: 0.8rem 0;
 	color: var(--muted);
